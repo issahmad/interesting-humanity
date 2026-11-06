@@ -6,7 +6,9 @@ Attach the image as the character reference for every prompt the character appea
 
 The channel's recurring character, used in every video. The lock text is in `Instructions.txt` (Stage 3, rule 4):
 
-> the hero: a cartoon character with a tall rounded-square mustard head (not a circle) tilted slightly to one side, three short ink cowlick strokes on top, two tall white oval eyes with small navy pupils, thick tapered eyebrows floating above the eyes, a small line mouth, a short bean-shaped violet torso, curvy noodle arms and legs, mitten hands with no fingers, oversized rounded tomato sneakers
+> the hero: a cartoon character with a tall rounded-square mustard head (not a circle) tilted slightly to one side, three short ink-navy cowlick strokes on top, two tall white oval eyes with small navy pupils, thick tapered navy eyebrows floating above the eyes, a small navy line mouth, a short bean-shaped violet torso with a narrow waist, long thin curvy noodle arms and legs in the exact same flat violet as the torso, violet mitten hands with no fingers, oversized rounded tomato sneakers, the whole body below the head one flat violet with no skin tone and no clothes unless a costume is stated
+
+Body color: everything below the head (torso, arms, legs, mitten hands) is the same flat violet, as in `hero.jpg`. The first version of this lock left limb and hand colors unstated, and video 001 images came out with sand, cream, mustard or navy limbs and mittens.
 
 Accepted 2026-11-06 after two edits (fingers → mittens, hair tuft → ink cowlick, filled brows → navy strokes).
 
