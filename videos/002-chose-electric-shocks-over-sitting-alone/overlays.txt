@@ -1,0 +1,67 @@
+# Remotion overlay cues for video 002: one line per scene, in order.
+# Arrow `to=` and label `at=` zones are first guesses; after the images exist, aim exact points (to=x,y at=x,y) by looking at them.
+[00:00] OVERLAY: headline "THE EMPTY ROOM" swipe=tomato cue="plain, windowless room"
+[00:08] OVERLAY: label "no phone" at=top-left cue="No phone" | label "no book" at=top-right cue="No book" | label "no music" at=center-right cue="No music"
+[00:14] OVERLAY: arrow to=center-right label="the shock" cue="that shock"
+[00:21] OVERLAY: headline "YOUR CALL" swipe=mustard cue="up to you"
+[00:26] OVERLAY: label "minute one" at=top-left cue="Minute one" | label "minute two" at=top-right cue="Minute two"
+[00:33] OVERLAY: none
+[00:39] OVERLAY: headline "MINUTE FOUR" swipe=tomato cue="minute four"
+[00:44] OVERLAY: headline "190 TIMES" swipe=tomato cue="a hundred and ninety times"
+[00:51] OVERLAY: headline "EVERY 5 SECONDS" swipe=mustard cue="every five seconds"
+[00:58] OVERLAY: cut
+[01:05] OVERLAY: bubble at=top-right content="?" cue="terrifying"
+[01:14] OVERLAY: headline "VIRGINIA, 2014" swipe=teal cue="2014" | label "Timothy Wilson" at=center-right cue="Timothy Wilson"
+[01:23] OVERLAY: bubble at=top-right content="?" cue="Can people stand to do nothing"
+[01:32] OVERLAY: label "no shocks" at=top-left cue="No shocks"
+[01:38] OVERLAY: headline "AT HOME" swipe=teal cue="living rooms"
+[01:45] OVERLAY: headline "A THIRD CHEATED" swipe=tomato cue="About a third cheated"
+[01:53] OVERLAY: headline "ENTER THE BUTTON" swipe=tomato cue="Enter the button"
+[01:58] OVERLAY: headline "12 OF 18 MEN" swipe=mustard cue="Twelve out of eighteen"
+[02:03] OVERLAY: headline "1 IN 4 WOMEN" swipe=teal cue="One in four"
+[02:09] OVERLAY: bubble at=top-right content="hmm" cue="they chose it anyway"
+[02:14] OVERLAY: label "nobody watching" at=top-right cue="Nobody was watching"
+[02:23] OVERLAY: bubble at=top-right content="?" cue="A fluke"
+[02:28] OVERLAY: none
+[02:32] OVERLAY: headline "HARVARD" swipe=mustard cue="Harvard" | label "a random ping" at=top-right cue="at random moments"
+[02:43] OVERLAY: headline "HALF THE TIME" swipe=tomato cue="half the time"
+[02:50] OVERLAY: headline "AN UNHAPPY MIND" swipe=teal cue="unhappy mind" | cut
+[02:55] OVERLAY: label "somewhere worse" at=center-right cue="somewhere worse"
+[03:01] OVERLAY: headline "SOMETHING ODD" swipe=teal cue="something odd"
+[03:08] OVERLAY: none
+[03:14] OVERLAY: headline "DEFAULT MODE NETWORK" swipe=teal cue="default mode network" | cut
+[03:22] OVERLAY: headline "20% OF YOUR ENERGY" swipe=tomato cue="a fifth of your energy"
+[03:29] OVERLAY: headline "ALMOST THE SAME" swipe=mustard cue="almost as much"
+[03:38] OVERLAY: none
+[03:43] OVERLAY: headline "NEVER IDLE" swipe=tomato cue="never idle"
+[03:49] OVERLAY: bubble at=top-right content="?" cue="Why would evolution"
+[03:55] OVERLAY: headline "50,000 YEARS AGO" swipe=mustard cue="fifty thousand years ago"
+[04:01] OVERLAY: label "berries?" at=top-left cue="berries grow" | label "who is angry?" at=top-right cue="angry with whom" | cut
+[04:07] OVERLAY: bubble at=top-right content="!" cue="that sound in the dark"
+[04:13] OVERLAY: none
+[04:17] OVERLAY: headline "EXCEPT ONE THING" swipe=tomato cue="one thing"
+[04:22] OVERLAY: headline "10 SECONDS" swipe=mustard cue="Ten seconds"
+[04:28] OVERLAY: bubble at=top-right content="hmm" cue="itch"
+[04:35] OVERLAY: label "his itch" at=center-left cue="the man with the button" | label "your itch" at=center-right cue="Yours is just smaller"
+[04:42] OVERLAY: headline "WHAT BOREDOM IS" swipe=teal cue="what boredom really is"
+[04:49] OVERLAY: label "attention" at=center-left cue="Attention"
+[04:55] OVERLAY: label "meaning" at=center-right cue="meaning" | cut
+[05:01] OVERLAY: none
+[05:04] OVERLAY: label "film" at=top-left cue="gripping film" | label "waiting room" at=top-right cue="waiting room"
+[05:13] OVERLAY: headline "SAME CLOCK" swipe=mustard cue="Same clock" | cut
+[05:17] OVERLAY: none
+[05:23] OVERLAY: bubble at=top-right content="hmm" cue="Be honest"
+[05:29] OVERLAY: headline "A PAINLESS BUTTON" swipe=tomato cue="shock button"
+[05:35] OVERLAY: none
+[05:43] OVERLAY: bubble at=top-right content="lightbulb" cue="plans got made"
+[05:49] OVERLAY: bubble at=top-right content="?" cue="find out what your mind does"
+[05:56] OVERLAY: headline "BLAISE PASCAL" swipe=mustard cue="Blaise Pascal" | label "1600s" at=center-right cue="sixteen hundreds"
+[06:06] OVERLAY: headline "350 YEARS EARLIER" swipe=teal cue="three and a half centuries"
+[06:13] OVERLAY: headline "THE CHALLENGE" swipe=tomato cue="your challenge"
+[06:19] OVERLAY: label "just a tug" at=top-right cue="tug isn't a flaw"
+[06:27] OVERLAY: headline "GIVE IT A JOB" swipe=mustard cue="a job"
+[06:34] OVERLAY: none
+[06:43] OVERLAY: bubble at=top-right content="lightbulb" cue="your own thoughts"
+[06:52] OVERLAY: none
+[06:57] OVERLAY: headline "IT WAS THE SILENCE" swipe=teal cue="about the silence" | cut
+[07:03] OVERLAY: headline "WHAT YOU'RE RUNNING FROM" swipe=tomato cue="running from"

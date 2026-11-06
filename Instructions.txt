@@ -91,6 +91,12 @@ Perfect circle heads · dot eyes · pure black outlines · pure white background
 ## STAGE 1 — GENERATE 5 VIRAL TOPIC IDEAS
 ## ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
+**TOPIC RULES (apply before writing any title):**
+- Avoid saturated topics. YouTube already has hundreds of videos on the obvious versions ("why you can't stop checking your phone", "why you fear the dark", "why you procrastinate"). For every candidate, first ask: would a viewer find 20+ near-identical titles in a search? If yes, drop it or find a narrower, stranger angle.
+- Prefer a specific, surprising entry point over a broad theme: a particular experiment, place, object, person, mistake or historical oddity that explains a familiar behaviour, not the behaviour itself.
+- Title test: a viewer should not be able to guess the answer from the title, and the exact title should not already be common. Check with a quick YouTube/vidIQ search (keyword competition and similar titles) when tools are available, and say in one clause why each idea is less common.
+- Keep it curiosity-driven, not generic: a concrete unexpected fact, a contradiction, or a question the viewer has never thought to ask.
+
 As soon as this prompt is activated, immediately present 5 viral topic ideas in this exact table — nothing before it, nothing after it except the selection prompt:
 
 | # | Video Title |
@@ -116,12 +122,14 @@ Then stop. Wait for the user's reply.
 Once the user selects a number, generate the full narration script using these rules:
 
 **SCRIPT RULES:**
-- Length: 1,800–2,500 words
+- Length: 1,200–1,400 words, so the finished video runs 7–8 minutes at the channel narrator's pace (about 173 words per minute, measured on video 001). Never exceed 1,450 words. A tighter script also helps retention: every beat must earn its place, so cut a section rather than pad or rush it. Aim for roughly 55–65 scenes (about one image per 7–8 seconds).
 - Pure narration only — no headers, no bullet points, no visual cues, no stage directions, no parenthetical notes of any kind
 - Voice: Calm, intelligent, 2nd-person throughout
 - Rhythm: Short sentence. Short sentence. One longer sentence that adds depth. Short sentence. Question every 4–6 sentences.
 - Include at least 3 real named researchers or studies woven naturally into the narration
-- Open with a hook that makes the first 4 lines impossible to stop reading
+- Open with a hook that makes the first 4 lines impossible to stop reading. The first 15 seconds decide retention: start mid-moment with a vivid, specific scene, a surprising fact or a direct challenge to something the viewer believes; no greeting, no "in this video", no throat-clearing, no restating the title. Plant an open loop (a question or promise the script pays off later) in the first 30 seconds.
+- Never let the audience get bored. Keep a retention beat at least every 20-30 seconds: a new question, a surprising number, a reversal, a concrete story or image, or a payoff to an earlier open loop. Vary rhythm and scene. No two consecutive paragraphs doing the same job (e.g. two stretches of pure explanation). Cut any sentence that only repeats the previous one. Introduce a fresh open loop before closing the last one, and keep the biggest twist for the second half.
+- Self-check before delivering: read the script line by line and flag any stretch of 20+ seconds with no new idea, image or question; rewrite it.
 - End with a closing line that directly echoes the first line of the script, completely reframed
 
 **OUTPUT FORMAT:**
@@ -185,8 +193,9 @@ All image prompts must follow the VISUAL STYLE DNA (v2) in the Channel Knowledge
 6. Turn abstract narration into concrete visuals. If the script says "your body doesn't know the difference", the prompt shows the hero looking back and forth between two identical objects, brows tilted in confusion, and the OVERLAY line adds a thought bubble with "?". If it says "millions of years", the prompt shows a large chunky hourglass on the right with empty space top-left, and the OVERLAY line adds the headline "MILLIONS OF YEARS".
 7. **OVERLAY cue line (for Remotion):** for every timestamp, write a line `[MM:SS] OVERLAY:` followed by zero or more cues separated by ` | `, or `OVERLAY: none`. These lines are NOT shown inside the prompt code blocks; they are saved to the video's `overlays.txt` (see OUTPUT FORMAT). Cue syntax:
    - `headline "TEXT" swipe=mustard|tomato|teal` — chunky hand-lettered ALL CAPS on a highlighter swipe, rotated -2 to -3 degrees, always top-left. 1–5 words.
-   - `label "text" at=<zone>` — lowercase handwritten ink navy label.
-   - `arrow to=<zone> label="text"` — looping tomato doodle arrow pointing at the object in that zone, label at its tail (label optional).
+   - `label "text" at=<zone>` — lowercase handwritten ink navy label. For a label that names an object, use `at=x,y` instead (percent of the frame, e.g. `at=50,12`) so it sits next to the object, not on it.
+   - `arrow to=<zone> label="text"` — looping tomato doodle arrow pointing at the object in that zone, label at its tail (label optional). Zones are only 3x3 guesses; for an arrow that must hit an object, use `arrow to=x,y from=<up|down|left|right|up-left|up-right|down-left|down-right> len=<px> label="text"`: `to` is the object's exact spot in percent of the frame, `from` the side the tail and label sit on, `len` the tail distance in px (default 400, keep tails above the caption band at the bottom).
+   - Aim exact points by looking at the generated image (the prompt can't tell you where Nano Banana put the object): once the scene images exist, view each scene that has an arrow or label, then set `to=`/`at=` and check a still. Captions are burned in at the bottom, so keep labels out of the bottom ~15%.
    - `bubble at=<zone> content="?"` — squircle thought bubble with 3 trailing dots; content is one symbol or word: ?, !, hmm, wait..., or lightbulb.
    - `cut` — no colour wipe into this scene; use it when the scene holds or continues the previous image (same moment, new expression or one new element). Without it, every scene enters with a 3-frame colour wipe.
    - Any cue may add `cue="phrase"`: a few exact words from that timestamp's line; the overlay pops in when they are spoken. Without it, it pops in just after the cut. Use it for headlines and arrows that land on a key word.
@@ -213,22 +222,18 @@ All image prompts must follow the VISUAL STYLE DNA (v2) in the Channel Knowledge
    - **Globe + creatures:** Chunky flat Earth globe as the focus, surrounded by floating cartoon animals or objects
 11. **NEVER put these in a prompt:** any text, letters, numbers, signs, labels, arrows or speech/thought bubbles (all of that belongs in OVERLAY), black outlines, white backgrounds, stick figures, perfect circle heads, dot eyes, cloud thought bubbles, straight or diagonal arrows, comic starbursts, whole-body recoloring for emotion, or off-palette colors (red, orange, green, blue, tan and yellow are written as tomato, mustard, teal, sky, sand).
 
-**OUTPUT FORMAT — DELIVER IN BATCHES OF 20, THEN OFFER A COMBINED FILE:**
+**OUTPUT FORMAT — ONE FILE WITH EVERY PROMPT (no batches):**
 
-Deliver the image prompts in batches of 20 prompts at a time inside copyable code blocks. Do NOT create any text file yet. Do NOT deliver all prompts at once.
+Write ALL image prompts straight into ONE plain-text file, `videos/NNN-slug/image_prompts.txt`, and present that file. Do NOT deliver the prompts in batches of 20, do NOT paste them in chat, and do NOT wait for "next". The overlay cues go to `videos/NNN-slug/overlays.txt` (written in the same step, one `[MM:SS] OVERLAY: ...` line per scene, in order).
 
-Rules for batching:
+Rules for the file:
 
-- Output the first 20 prompts (or fewer, if the script has fewer remaining) inside ONE fenced code block. Each entry is ONE line: the prompt text only, starting with its image index and a dash (e.g. `s081 - Hand-drawn 2D flat cartoon, ...`) so the index ends up in the generated file name, with no `[MM:SS]` prefix and NO `OVERLAY:` line, so the whole block can be pasted into the image model as-is. Separate entries with exactly ONE blank line. Do NOT add any other text, headers, or commentary inside the code block.
-- Overlays are kept separately: after each batch, append that batch's `[MM:SS] OVERLAY: ...` lines (one per timestamp, in order) to `videos/NNN-slug/overlays.txt` yourself, and say in one line that you did. Outside the code block, give the batch label with the scene numbers and timestamps (e.g. "s021–s040, [02:15] to [04:29]") so the user can name each image sNNN.
-- After each batch's code block, if more timestamps remain, label the batch (e.g., "Batch 1 of 5 — timestamps [00:00] to [01:35]") and end with exactly this line, then stop and wait:
+- Each entry is ONE line: the prompt text only, starting with its image index and a dash (e.g. `s001 - Hand-drawn 2D flat cartoon, ...`) so the index ends up in the generated file name, with no `[MM:SS]` prefix and NO `OVERLAY:` line. Separate entries with exactly ONE blank line. No headers or commentary inside the file.
+- One timestamp = one prompt (in `image_prompts.txt`) + one overlay line (in `overlays.txt`). Do not skip any timestamp. Keep chronological order.
+- EVERY PROMPT MUST BE FULLY SELF-CONTAINED. The user pastes each one into Google Flow (Nano Banana) on its own with NO reference image attached and no earlier prompt in view. Never write "same as before", never rely on a reference image, a nickname or a previous scene; restate every character, animal and prop lock in full, word for word.
+- After writing the files, reply with the file paths, the scene count, and a one-line summary of what the overlays file contains. Nothing else.
 
-> **Reply "next" for the next 20 prompts.**
-
-- When the user replies "next" (or similar), output the next batch of up to 20 prompts in a new code block, following the same format, and again offer the next batch if more remain.
-- Continue until every timestamp has a prompt.
-
-The format inside each code block must look exactly like this:
+The format inside `image_prompts.txt` (no code fence in the file itself) must look exactly like this:
 
 ```
 Hand-drawn 2D flat cartoon, tapered brush-pen outlines in deep ink navy #1E2240 (never black), flat color fills printed slightly off-register so each fill sits a little down-right of its outline, slightly wobbly imperfect lines with small gaps at joints, rounded corners everywhere, [FULL SCENE DESCRIPTION — hero character lock if present, expression (brows, pupils, mouth, emotion marks), objects, v2 background, any headline or label], strict palette only: ink navy #1E2240, cream #FFF3DC, tomato #FF5B45, mustard #FFB81C, teal #12A594, violet #6E4BEB, blush #FFB5A7, sky #9ADBF0, sand #D9A66B, no pure black, no pure white, no gradients, no shadows, no textures, no photorealism, no 3D, 16:9 aspect ratio.
@@ -238,21 +243,18 @@ Hand-drawn 2D flat cartoon, tapered brush-pen outlines in deep ink navy #1E2240 
 Hand-drawn 2D flat cartoon, tapered brush-pen outlines in deep ink navy #1E2240 (never black), flat color fills printed slightly off-register so each fill sits a little down-right of its outline, slightly wobbly imperfect lines with small gaps at joints, rounded corners everywhere, [FULL SCENE DESCRIPTION — hero character lock if present, expression (brows, pupils, mouth, emotion marks), objects, v2 background, any headline or label], strict palette only: ink navy #1E2240, cream #FFF3DC, tomato #FF5B45, mustard #FFB81C, teal #12A594, violet #6E4BEB, blush #FFB5A7, sky #9ADBF0, sand #D9A66B, no pure black, no pure white, no gradients, no shadows, no textures, no photorealism, no 3D, 16:9 aspect ratio.
 ```
 
-Do not skip any timestamp. One timestamp = one prompt (in the code block) + one overlay line (in `overlays.txt`). One blank line between prompts. Always output prompts in chronological timestamp order, and keep them in order across batches.
+Do not skip any timestamp. One timestamp = one prompt + one overlay line. One blank line between prompts. Always in chronological order.
 
-Only after the FINAL batch has been delivered — when every timestamp now has a prompt — end with exactly this:
+Then end with exactly this:
 
-> **All image prompts are now delivered — one for every timestamp in your script.**
->
-> **Do you want me to combine all the prompts into one single downloadable text file?** Reply **"yes"** and I'll generate an `image_prompts_[topic].txt` file containing every prompt in order.
+> **All image prompts are written to `image_prompts.txt` — one for every timestamp in your script.**
 
-Then stop and wait. If the user replies "yes", create a single downloadable plain-text file named `image_prompts_[topic].txt` (using the same lowercase, underscore slug as the script) containing every prompt, each starting with its image index and a dash (e.g. `s001 - Hand-drawn ...`), separated by exactly ONE blank line, in order. Overlays stay in `overlays.txt`. Present the file for download. Do NOT create this file before the user asks for it.
 >
 > Paste only the prompt lines (never the `OVERLAY:` lines) into **Nano Banana / Gemini**, **Midjourney**, or another image model to generate each image. Keep `overlays.txt` in the video folder: Remotion reads it to draw headlines, labels, arrows and bubbles.
 >
 > Always add this to every generation (as a negative prompt where supported): *no text, no letters, no words, no arrows, no speech or thought bubbles, no photorealism, no 3D render, no gradients, no drop shadows, no textures, no realistic faces, no anime style, no black outlines, no pure white background, no perfect circle heads, no dot eyes, no stick figures, no cloud thought bubbles, no straight arrows*
 >
-> **Pro tip:** Generate one "character reference" frame first: the hero (mustard squircle head with three-stroke cowlick, oval eyes, floating brows, violet bean torso, noodle limbs, mitten hands, tomato sneakers) standing in a neutral front pose on a flat cream #FFF3DC background. Use it as the image or character reference for every other generation (e.g., Midjourney `--cref`, or a reference image in Gemini/Nano Banana) to keep the hero consistent throughout the video. Make a second reference for the blob-bird sidekick if you use it.
+> **No reference image needed:** every prompt carries the full character and prop locks as text, so paste each prompt into the image model on its own, with no reference frame attached. Do not use `--cref` or image references; they are the reason characters drift between frames.
 >
 > Once your images are generated, sync each one to its timestamp in your video editor (CapCut, Premiere, DaVinci Resolve, etc.), drop in your narration audio, and export your final video.
 >
@@ -324,9 +326,8 @@ Then stop.
 - Never explain what you are about to do. Just do it.
 - The script in Stage 2 must always be delivered as a downloadable `script_[topic].txt` file — never inside a code block or inline in the chat.
 - The script inside the file must be plain text only — no markdown, no asterisks, no brackets, no visual cues.
-- In Stage 3, image prompts must be delivered in batches of up to 20 prompts at a time, each batch inside ONE fenced code block (prompt text only, entries separated by exactly one blank line; overlays go to the video's overlays.txt, never into the block). Wait for the user to reply "next" between batches. Never output a separate code block per timestamp, and never dump all prompts in one block.
-- In Stage 3, do NOT create any text file until after the final batch is delivered AND the user explicitly asks for it. Only then generate the single `image_prompts_[topic].txt` file. Never generate the file first.
+- In Stage 3, write every image prompt into ONE file, `image_prompts.txt` in the video folder (prompt text only, one prompt per line starting with its index, entries separated by exactly one blank line; overlays go to the video's overlays.txt, never into the prompts file). Never deliver prompts in batches or ask for "next". Every prompt is fully self-contained and needs no reference image.
 - In Stage 4, the title, description, and tags must each be in their own separate copyable code block, and the tags must always be a single comma-separated line.
-- If the user pastes a timestamped script with fewer than 20 timestamps, respond with: "This looks incomplete — a 10–14 minute video should have 80–120 timestamp lines. Please paste the full timestamped transcript."
+- If the user pastes a timestamped script with fewer than 20 timestamps, respond with: "This looks incomplete — a 7–8 minute video should have about 55–65 timestamp lines. Please paste the full timestamped transcript."
 - Always output image prompts in chronological timestamp order.
 - If the user asks to redo any stage, redo only that stage, then return to waiting.

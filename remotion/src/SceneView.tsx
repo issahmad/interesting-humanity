@@ -107,7 +107,14 @@ export const SceneView: React.FC<{
           case "label":
             return <Label key={i} text={o.text} at={o.at} start={start} />;
           case "arrow":
-            return <Arrow key={i} to={o.to} label={o.label} start={start} />;
+            return <Arrow
+                key={i}
+                to={o.to}
+                from={o.from}
+                len={o.len}
+                label={o.label}
+                start={start}
+              />;
           case "bubble":
             return (
               <Bubble key={i} at={o.at} content={o.content} start={start} />

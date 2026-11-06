@@ -11,18 +11,36 @@ import {
   WIDTH,
   zonePoint,
 } from "../theme";
-import type { Zone } from "../types";
+import type { Dir, Point as Spot, Zone } from "../types";
 
 type Pt = { x: number; y: number };
 const DRAW_FRAMES = 10;
 
 // A looping doodle arrow from a tail (small circle + optional label) to the
 // object in `to`. It bends gently and makes one small loop on the way.
-const geometry = (to: Zone) => {
-  const target = zonePoint(to);
+const DIR_VEC: Record<Dir, Pt> = {
+  up: { x: 0, y: -1 },
+  down: { x: 0, y: 1 },
+  left: { x: -1, y: 0 },
+  right: { x: 1, y: 0 },
+  "up-left": { x: -Math.SQRT1_2, y: -Math.SQRT1_2 },
+  "up-right": { x: Math.SQRT1_2, y: -Math.SQRT1_2 },
+  "down-left": { x: -Math.SQRT1_2, y: Math.SQRT1_2 },
+  "down-right": { x: Math.SQRT1_2, y: Math.SQRT1_2 },
+};
+
+const geometry = (to: Zone | Spot, from?: Dir, len = 400) => {
+  const target =
+    typeof to === "string"
+      ? zonePoint(to)
+      : { x: (to.x / 100) * WIDTH, y: (to.y / 100) * HEIGHT };
   const centre = { x: WIDTH / 2, y: HEIGHT / 2 };
   let away: Pt;
-  if (to === "center") {
+  if (from) {
+    // Explicit side: exactly where the author put it (the curve and loop
+    // already make it a doodle).
+    away = DIR_VEC[from];
+  } else if (to === "center") {
     away = { x: -0.88, y: 0.47 };
   } else {
     // Point the tail toward the frame centre, turned 25deg so it isn't straight.
@@ -31,18 +49,29 @@ const geometry = (to: Zone) => {
       (25 * Math.PI) / 180;
     away = { x: Math.cos(a), y: Math.sin(a) };
   }
-  const tail = { x: target.x + away.x * 400, y: target.y + away.y * 400 };
-  const head = { x: target.x + away.x * 80, y: target.y + away.y * 80 };
+  // Keep the tail (and its label) clear of the frame edges.
+  const tail = {
+    x: Math.min(1640, Math.max(260, target.x + away.x * len)),
+    // Above the caption band at the bottom.
+    y: Math.min(780, Math.max(150, target.y + away.y * len)),
+  };
+  const gap = Math.min(80, Math.hypot(tail.x - target.x, tail.y - target.y) / 3);
+  const toTail = Math.hypot(tail.x - target.x, tail.y - target.y) || 1;
+  const head = {
+    x: target.x + ((tail.x - target.x) / toTail) * gap,
+    y: target.y + ((tail.y - target.y) / toTail) * gap,
+  };
 
   const dir = { x: head.x - tail.x, y: head.y - tail.y };
   const L = Math.hypot(dir.x, dir.y);
   const u = { x: dir.x / L, y: dir.y / L };
   const n = { x: -u.y, y: u.x };
-  const R = 34;
+  const R = Math.min(34, L * 0.16);
+  const amp = Math.min(38, L * 0.16);
   const pts: Pt[] = [];
   for (let i = 0; i <= 90; i++) {
     const t = i / 90;
-    const wave = 38 * Math.sin(Math.PI * t);
+    const wave = amp * Math.sin(Math.PI * t);
     const k = Math.min(1, Math.max(0, (t - 0.42) / 0.18));
     const loopBack = k > 0 && k < 1 ? -R * Math.sin(2 * Math.PI * k) : 0;
     const loopSide = k > 0 && k < 1 ? R * (1 - Math.cos(2 * Math.PI * k)) : 0;
@@ -72,12 +101,16 @@ const geometry = (to: Zone) => {
   return { d, tail, last, w1: wing(1), w2: wing(-1), labelAt, labelTranslate };
 };
 
-export const Arrow: React.FC<{ to: Zone; label?: string; start: number }> = ({
-  to,
-  label,
-  start,
-}) => {
-  const g = useMemo(() => geometry(to), [to]);
+export const Arrow: React.FC<{
+  to: Zone | Spot;
+  from?: Dir;
+  len?: number;
+  label?: string;
+  start: number;
+}> = ({ to, from, len, label, start }) => {
+  const key = typeof to === "string" ? to : `${to.x},${to.y}`;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const g = useMemo(() => geometry(to, from, len), [key, from, len]);
   const t = useSince(start);
   if (t < 0) return null;
   const p = drawProgress(t, DRAW_FRAMES);
@@ -130,6 +163,8 @@ export const Arrow: React.FC<{ to: Zone; label?: string; start: number }> = ({
             fontFamily: fonts.hand,
             fontSize: 54,
             color: palette.navy,
+            WebkitTextStroke: `12px ${palette.cream}`,
+            paintOrder: "stroke fill",
             whiteSpace: "nowrap",
             textTransform: "lowercase",
             ...popStyle(t - 2),

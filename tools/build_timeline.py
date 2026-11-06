@@ -16,8 +16,13 @@ can run before any image exists. Safe to re-run after adding images or prompts.
 
 OVERLAY cue grammar (one line under each prompt, cues separated by " | "):
   headline "TEXT" swipe=mustard|tomato|teal
-  label "text" at=<zone>
+  label "text" at=<zone>   (or at=x,y: exact centre, percent of the frame)
   arrow to=<zone> label="text"
+  arrow to=<x,y> from=<dir> len=<px> label="text"
+                              to=x,y is an exact spot, percent of the frame (72,40);
+                              from= is the side of the target the tail and label sit on
+                              (up|down|left|right|up-left|up-right|down-left|down-right);
+                              len= is the tail distance in px (default 400)
   bubble at=<zone> content="?"
   cut                         no colour wipe into this scene (it continues the last one)
 Any cue may add cue="a phrase from the line" to pop in when that phrase is spoken.
@@ -37,6 +42,7 @@ ZONES = {
     f"{r}-{c}" for r in ("top", "center", "bottom") for c in ("left", "center", "right")
 } - {"center-center"} | {"center"}
 SWIPES = {"mustard", "tomato", "teal"}
+DIRS = {"up", "down", "left", "right", "up-left", "up-right", "down-left", "down-right"}
 IMAGE_EXTS = (".png", ".jpg", ".jpeg", ".webp")
 
 
@@ -54,6 +60,16 @@ def audio_duration(video: Path) -> tuple[str | None, float | None]:
             )
             return f"audio/{name}", float(out.stdout.strip())
     return None, None
+
+
+def parse_spot(value: str, where: str):
+    """'72,40' -> {'x': 72.0, 'y': 40.0} (percent of the frame); a zone name stays a string."""
+    if not re.fullmatch(r"\d+(\.\d+)?,\d+(\.\d+)?", value):
+        return value
+    x, y = (float(v) for v in value.split(","))
+    if not (0 <= x <= 100 and 0 <= y <= 100):
+        fail(f"{where}: point {value!r} must be percent 0-100")
+    return {"x": x, "y": y}
 
 
 def parse_overlay(line: str, where: str) -> tuple[list[dict], str]:
@@ -77,9 +93,15 @@ def parse_overlay(line: str, where: str) -> tuple[list[dict], str]:
             if o["swipe"] not in SWIPES:
                 fail(f"{where}: unknown swipe {o['swipe']!r}")
         elif kind == "label":
-            o.update(text=text or "", at=attrs.get("at", "center"))
+            o.update(text=text or "", at=parse_spot(attrs.get("at", "center"), where))
         elif kind == "arrow":
-            o.update(to=attrs.get("to", "center"))
+            o.update(to=parse_spot(attrs.get("to", "center"), where))
+            if "from" in attrs:
+                if attrs["from"] not in DIRS:
+                    fail(f"{where}: unknown arrow from={attrs['from']!r}")
+                o["from"] = attrs["from"]
+            if "len" in attrs:
+                o["len"] = float(attrs["len"])
             if "label" in attrs:
                 o["label"] = attrs["label"]
         elif kind == "bubble":
@@ -87,7 +109,7 @@ def parse_overlay(line: str, where: str) -> tuple[list[dict], str]:
         else:
             fail(f"{where}: unknown overlay {kind!r} in: {cue}")
         for key in ("at", "to"):
-            if key in o and o[key] not in ZONES:
+            if key in o and not isinstance(o[key], dict) and o[key] not in ZONES:
                 fail(f"{where}: unknown zone {o[key]!r}")
         if "cue" in attrs:
             o["cue"] = attrs["cue"]
@@ -184,7 +206,7 @@ def main() -> None:
         "title": title,
         "durationSec": round(end_sec, 3),
         "audio": audio,
-        "captions": False,
+        "captions": True,
         "scenes": out_scenes,
         "words": [{"text": x["text"].strip(), "startMs": x["startMs"], "endMs": x["endMs"]} for x in words],
     }

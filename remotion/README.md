@@ -39,7 +39,7 @@ Save each scene's image as `videos/NNN-slug/images/sNNN.png` (`.jpg`/`.webp` als
 | --- | --- |
 | `src/Video.tsx` | Places each scene at its time, colour wipes at cuts, narration audio |
 | `src/SceneView.tsx` | Image (drift + boil) or placeholder, then the overlays |
-| `src/overlays/` | `Headline` (swipe + caps), `Label`, `Arrow` (looping doodle), `Bubble` (squircle + 3 dots) |
+| `src/overlays/` | `Headline` (swipe + caps), `Label`, `Arrow` (looping doodle; zone or exact `to=x,y`), `Bubble` (squircle + 3 dots) |
 | `src/motion.tsx` | Boil filter (seed changes every 2 frames), pop-in, draw-on |
 | `src/theme.ts` | Palette, fonts, off-register offset, 3x3 overlay zones, 24 fps |
 | `src/cues.ts` | `cue="phrase"` lookup in the word timings |

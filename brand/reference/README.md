@@ -1,6 +1,6 @@
 # Character references
 
-Attach the image as the character reference for every prompt the character appears in, and paste its lock text word for word into the prompt.
+The images here are for the human to check a generated character against. Do NOT attach them as references when generating: every prompt must stand alone, so paste the lock text word for word into each prompt that has the character and add no reference image.
 
 ## Hero — `hero.jpg`
 

@@ -12,14 +12,34 @@ export type Zone =
   | "bottom-center"
   | "bottom-right";
 
+// An exact spot on the image, as percent of the frame (0-100).
+export type Point = { x: number; y: number };
+
+export type Dir =
+  | "up"
+  | "down"
+  | "left"
+  | "right"
+  | "up-left"
+  | "up-right"
+  | "down-left"
+  | "down-right";
+
 export type Swipe = "mustard" | "tomato" | "teal";
 
 // Every overlay may carry `cue`: a phrase from the scene's narration. The
 // overlay pops in when that phrase is spoken; without it, shortly after the cut.
 export type Overlay =
   | { type: "headline"; text: string; swipe: Swipe; cue?: string }
-  | { type: "label"; text: string; at: Zone; cue?: string }
-  | { type: "arrow"; to: Zone; label?: string; cue?: string }
+  | { type: "label"; text: string; at: Zone | Point; cue?: string }
+  | {
+      type: "arrow";
+      to: Zone | Point; // a zone, or an exact point on the image
+      from?: Dir; // which side of the target the tail and label sit on
+      len?: number; // tail distance in px (default 400)
+      label?: string;
+      cue?: string;
+    }
   | { type: "bubble"; at: Zone; content: string; cue?: string };
 
 export type Scene = {
