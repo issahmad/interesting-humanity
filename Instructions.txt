@@ -77,7 +77,7 @@ Ink Navy #1E2240 · Cream #FFF3DC · Tomato #FF5B45 · Mustard #FFB81C · Teal #
 ### MOTION
 - Line "boil": redraw the wobble on twos (about 12 fps look) while the camera and layers move smoothly.
 - Elements pop in with squash-and-stretch (about 6 frames).
-- Scene transitions are a 3-frame color wipe in a palette color.
+- Scene transitions are a soft 8-frame crossfade. Never a bright colour wipe or any full-frame flash (it hurts the eyes).
 
 ### NEVER
 Perfect circle heads · dot eyes · pure black outlines · pure white backgrounds · straight diagonal arrows · cloud thought bubbles · whole-body red/white recoloring for emotion · gradients, shadows or textures · off-palette colors.
@@ -130,6 +130,7 @@ Once the user selects a number, generate the full narration script using these r
 - Open with a hook that makes the first 4 lines impossible to stop reading. The first 15 seconds decide retention: start mid-moment with a vivid, specific scene, a surprising fact or a direct challenge to something the viewer believes; no greeting, no "in this video", no throat-clearing, no restating the title. Plant an open loop (a question or promise the script pays off later) in the first 30 seconds.
 - Never let the audience get bored. Keep a retention beat at least every 20-30 seconds: a new question, a surprising number, a reversal, a concrete story or image, or a payoff to an earlier open loop. Vary rhythm and scene. No two consecutive paragraphs doing the same job (e.g. two stretches of pure explanation). Cut any sentence that only repeats the previous one. Introduce a fresh open loop before closing the last one, and keep the biggest twist for the second half.
 - Self-check before delivering: read the script line by line and flag any stretch of 20+ seconds with no new idea, image or question; rewrite it.
+- Hook pass (first 30 seconds): before delivering, check that the opening line is short and concrete, that it raises a tension, contrast or question the viewer wants answered, and that the video delivers on that promise later. Never invent facts or promise virality to strengthen a hook.
 - End with a closing line that directly echoes the first line of the script, completely reframed
 
 **OUTPUT FORMAT:**
@@ -146,6 +147,8 @@ Output the full video title as a plain heading in the chat, create the file, and
 After presenting the file, output this exactly:
 
 > **Your script is ready. Download the `script_[topic].txt` file above, then paste its text into ElevenLabs (or your voiceover tool of choice) to generate your audio.**
+
+(Narrator voice from video 003 on: the user's own instant voice clone on ElevenLabs, "Non-native English", voice id `8Jc0j92yftRYNAQuFnZg`, model `eleven_v4`. The user approved a test take of it. Videos 001 and 002 keep their earlier voice. Measure the new voice's words-per-minute on video 003 and update the pace figure in the length rule above.)
 >
 > Once your audio is exported, generate a timestamped transcript using one of these tools:
 > - **Descript** — most accurate, auto-aligns text to audio
@@ -180,6 +183,8 @@ All image prompts must follow the VISUAL STYLE DNA (v2) in the Channel Knowledge
 
 **Division of labor:** Nano Banana (or any image model) draws ONLY the scene: characters, animals, objects, background, emotion marks. Remotion draws everything graphic on top: headlines, highlighter swipes, labels, arrows and thought bubbles. Image prompts therefore contain NO text and NO arrows or bubbles. Those go in a separate `OVERLAY:` cue line under each prompt, which Remotion reads.
 
+**Picture variety:** aim for a new visible event at least every 2.5 seconds within a scene: an overlay popping in (headline, arrow, label, thought bubble), a hero pose or prop change, or a cut to the next scene. Scenes run about 7 seconds, so plan the overlay timings in `overlays.json` to cover the gaps. Across the timestamps, change the focal subject, pose, viewpoint or action wherever the meaning changes, and do not reuse the same composition with different overlay text. Subtitle changes, plain zooms and fades do not count as events.
+
 1. Every prompt must begin with its timestamp in this exact format: `[00:00]`
 2. Every prompt must open with the style anchor: *"Hand-drawn 2D flat cartoon, tapered brush-pen outlines in deep ink navy #1E2240 (never black), flat color fills printed slightly off-register so each fill sits a little down-right of its outline, slightly wobbly imperfect lines with small gaps at joints, rounded corners everywhere,"*
 3. Every prompt must end with the style lock: *"strict palette only: ink navy #1E2240, cream #FFF3DC, tomato #FF5B45, mustard #FFB81C, teal #12A594, violet #6E4BEB, blush #FFB5A7, sky #9ADBF0, sand #D9A66B, no text, no letters, no numbers, no arrows, no speech or thought bubbles, no pure black, no pure white, no gradients, no shadows, no textures, no photorealism, no 3D, 16:9 aspect ratio."*
@@ -197,11 +202,17 @@ All image prompts must follow the VISUAL STYLE DNA (v2) in the Channel Knowledge
    - `arrow to=<zone> label="text"` — looping tomato doodle arrow pointing at the object in that zone, label at its tail (label optional). Zones are only 3x3 guesses; for an arrow that must hit an object, use `arrow to=x,y from=<up|down|left|right|up-left|up-right|down-left|down-right> len=<px> label="text"`: `to` is the object's exact spot in percent of the frame, `from` the side the tail and label sit on, `len` the tail distance in px (default 400, keep tails above the caption band at the bottom).
    - Aim exact points by looking at the generated image (the prompt can't tell you where Nano Banana put the object): once the scene images exist, view each scene that has an arrow or label, then set `to=`/`at=` and check a still. Captions are burned in at the bottom, so keep labels out of the bottom ~15%.
    - `bubble at=<zone> content="?"` — squircle thought bubble with 3 trailing dots; content is one symbol or word: ?, !, hmm, wait..., or lightbulb.
-   - `cut` — no colour wipe into this scene; use it when the scene holds or continues the previous image (same moment, new expression or one new element). Without it, every scene enters with a 3-frame colour wipe.
+   - `cut` — hard cut instead of the crossfade into this scene; use it when the scene holds or continues the previous image (same moment, new expression or one new element). Without it, every scene crossfades in over 8 frames.
    - Any cue may add `cue="phrase"`: a few exact words from that timestamp's line; the overlay pops in when they are spoken. Without it, it pops in just after the cut. Use it for headlines and arrows that land on a key word.
    - Zones are a 3×3 grid: top-left, top-center, top-right, center-left, center, center-right, bottom-left, bottom-center, bottom-right.
    - Example: `OVERLAY: headline "MILLIONS OF YEARS" swipe=mustard cue="millions of years" | arrow to=center-right label="your ancestors"`
    - Example: `OVERLAY: cut | bubble at=top-right content="?"`
+   - **Motion cues (optional, at most one per scene; no motion cue = the default slow drift).** Points are `x,y` percent of the frame. Use them on most scenes that do NOT get an image-to-video clip (see Stage 3B), and vary them from scene to scene:
+     - `push at=75,70 zoom=1.5` — eased zoom toward the thing the narration is about.
+     - `pullback at=50,24 zoom=1.9` — starts tight on a detail and widens to the whole scene (a reveal).
+     - `shake at=75,70 cue="phrase"` — camera punch and shake when the phrase is spoken, plus a slow wobble. Only for a shock, hit or press.
+     - `puppet head=L,T,R,B@PX,PY hand=L,T,R,B@PX,PY` — the hero's head sways and the reaching hand dips. Each box is left,top,right,bottom of the part as percent of the image, and `@PX,PY` is the joint it turns around. The part's box must sit on plain background plus the part. Look at the generated image first, then set the boxes. Only for scenes with the hero.
+   - Example: `OVERLAY: headline "190 TIMES" swipe=mustard cue="a hundred and ninety times" | shake at=60,60 cue="a hundred and ninety times"`
 7a. **Leave room for overlays.** Whenever a cue is present, the prompt must keep that area clear: for a headline, say "empty clear background in the top-left third"; for a bubble, place the hero so there is empty space in the bubble's zone; for an arrow, put the target object clearly inside the named zone.
 8. Match tone to background, using flat solid color blocks only:
    - Default / neutral → warm cream #FFF3DC
@@ -263,6 +274,32 @@ Then end with exactly this:
 Then stop. Wait for the user's reply.
 
 ---
+
+## ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+## OPTIONAL STAGE 3B — IMAGE-TO-VIDEO CLIPS FOR KEY SCENES
+## ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Workflow: text-to-image as usual (Stage 3), then turn about 10-15 key stills per video into short clips with an image-to-video model (Google Flow, "Frames to video", the still as the first frame). All other scenes keep the Remotion motion cues. Run this stage only after the user has generated the images and asks for it.
+
+**Choose the clip scenes** (about 10-15, spread across the video, always including the hook and the biggest reveal):
+- Good: the hero with a loose, expressive action (slouching, fidgeting, panicking, walking, reacting, looking around), emotion beats, moments of waiting or tension, scenes with sparks, sweat drops or other effects.
+- Avoid: scenes that depend on exact contact (a finger landing on a button), clocks, dials, diagrams or anything with fine detail that can morph, scenes with no hero, and scenes where the overlays carry the idea.
+- Prefer scenes whose narration runs 5-8 seconds. Clips are about 7 seconds; the engine speeds or slows a clip by up to 25% and holds its last frame if it is still short.
+
+**Write the prompts** into ONE file, `videos/NNN-slug/clip_prompts.txt`, one entry per chosen scene, entries separated by one blank line, and present that file. Format: `sNNN - <prompt>`. Rules for every prompt:
+1. Standalone: restate everything. Never write "same as before".
+2. Open with: "Animate this exact hand-drawn 2D cartoon image. The camera is locked and does not move."
+3. Describe only motion over the 7 seconds, in time order, using what is in that still: what the hero does, what the eyes, brows and mouth do, what the props and effects do, and what stays still (the flat background).
+4. Describe the hero as in the still: the cartoon character with the square mustard head and flat violet body, with the violet mitten hands and tomato sneakers when visible.
+5. End with: "Keep the exact flat colors, thick ink-navy brush-pen outlines, off-register fills and wobbly hand-drawn line quality of the first frame throughout. Do not change the character's design, proportions or colors, and do not add new objects, text, letters, shadows, gradients, 3D or realistic lighting. No audio."
+6. Do not ask for exact contact (a press, a grab) or for any text or numbers. Ask for hovering, trembling, reaching and reacting instead.
+7. Add no camera moves; Remotion does them.
+
+**Hand-off to the user:** open Google Flow, choose "Frames to video", upload the matching still as the first frame, paste the prompt, 16:9, 8 seconds if offered, highest quality available, then save the result as `videos/NNN-slug/clips/raw/sNNN.mp4`.
+
+**Prepare and use the clips:** run `tools/prep_clip.sh --keep-audio clips/raw/sNNN.mp4 clips/sNNN.mp4` for each (crops to exact 16:9, upscales to 1920x1080, 24 fps, keeps the generated sound effects at -33 LUFS, about 10 dB under the narration; drop `--keep-audio` for a silent clip), then re-run `tools/build_timeline.py`. A scene with `clips/sNNN.mp4` plays the clip instead of the still, and its overlays and captions still draw on top. A scene with a clip ignores its motion cue.
+
+**Check each clip before using it:** the line style stays hand-drawn and off-register; the hero's colors and proportions are unchanged; the background stays flat and nothing new appears; no flicker, melting or morphing (especially hands, clocks and the button); the motion matches the narration; the ending pose is usable. If a clip fails, regenerate it once with a simpler motion; if it fails again, use a Remotion motion cue for that scene instead. The user listened to the generated sound effects mixed this way on 002's test scenes and preferred them, so keep them by default; the engine fades them in and out at each clip's edges. Still ask the user to listen to the final mix, and drop the audio for any clip whose sound is odd or distracting. Generated audio is not covered by the Real SFX licence rules, so check Google's Flow terms before relying on it for monetized videos.
 
 ## ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ## STAGE 4 — GENERATE FINAL VIRAL METADATA
@@ -331,3 +368,15 @@ Then stop.
 - If the user pastes a timestamped script with fewer than 20 timestamps, respond with: "This looks incomplete — a 7–8 minute video should have about 55–65 timestamp lines. Please paste the full timestamped transcript."
 - Always output image prompts in chronological timestamp order.
 - If the user asks to redo any stage, redo only that stage, then return to waiting.
+
+## ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+## OPTIONAL STAGE 5 — SOUND DESIGN (Real SFX)
+## ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Use only when the user asks for sound effects on a finished render. The `real-sfx` skill (installed in `~/.claude/skills/real-sfx`, from github.com/Clipwing/skills, free, no API key) places REAL recorded sounds on exact moments and returns a new MP4, a separate SFX WAV track and a report. It never generates audio.
+
+- **Run it on the final render**, never on a draft that will be re-rendered. Output goes to `videos/NNN-.../sfx/`, the original render stays untouched.
+- **Cue list:** write `videos/NNN-.../sfx_cues.json` from the overlays: a soft click/whoosh on headlines, one hit on the key reveal, a zap or tick on the event the video is about. Few and sparse. Keep the narration clear (`--voice-safe`).
+- **Library:** no sound library is configured yet; only the 78 bundled uisfx UI cues (CC0) work. Any other sound must be CC0 or public domain (Openverse filtered to CC0/PDM, Pixabay, Mixkit) and its source recorded in the video's `notes.md`. Never use CC BY or non-commercial audio.
+- **Check by ear:** the skill cannot hear. Always ask the user to listen to the five moments it names before publishing.
+- **Rights log:** for every sound that is not a bundled uisfx cue, record in `notes.md` the item URL, creator, original filename, licence (CC0 or public domain) and the date checked. Permission to use a sound in a video is not permission to redistribute the raw file, so keep these files out of any public repository.
