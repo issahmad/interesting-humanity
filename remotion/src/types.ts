@@ -42,6 +42,22 @@ export type Overlay =
     }
   | { type: "bubble"; at: Zone; content: string; cue?: string };
 
+// A movable piece of a still (puppet motion). `box` is left, top, right,
+// bottom and `pivot` the joint it rotates around, all percent of the image.
+export type Part = {
+  kind: "head" | "hand";
+  box: [number, number, number, number];
+  pivot: Point;
+  amp?: number; // strength multiplier, default 1
+};
+
+// How a scene's still moves. No motion = the default slow drift.
+export type Motion =
+  | { type: "push"; at: Point; zoom?: number }
+  | { type: "pullback"; at: Point; zoom?: number }
+  | { type: "shake"; at: Point; cue?: string }
+  | { type: "puppet"; parts: Part[]; paper?: string };
+
 export type Scene = {
   id: string; // "s001", matches images/s001.png
   startSec: number;
@@ -49,6 +65,12 @@ export type Scene = {
   text: string; // narration spoken in this scene
   image: string | null; // path under the video folder, null until generated
   overlays: Overlay[];
+  motion?: Motion;
+  // An AI image-to-video clip (clips/sNNN.mp4, prepared with tools/prep_clip.sh).
+  // When present it replaces the still; overlays still draw on top.
+  clip?: string;
+  clipSec?: number;
+  clipAudio?: boolean; // the prepared clip kept its sound effects
   enter: "wipe" | "cut"; // how this scene comes in
 };
 

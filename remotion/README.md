@@ -38,7 +38,9 @@ Save each scene's image as `videos/NNN-slug/images/sNNN.png` (`.jpg`/`.webp` als
 | File | What it does |
 | --- | --- |
 | `src/Video.tsx` | Places each scene at its time, colour wipes at cuts, narration audio |
-| `src/SceneView.tsx` | Image (drift + boil) or placeholder, then the overlays |
+| `src/SceneView.tsx` | Image (motion + boil) or placeholder, then the overlays |
+| `src/motions.tsx` | Still motions chosen per scene by a motion cue: drift (default), `push`, `pullback`, `shake`, `puppet` |
+| `src/MotionTest.tsx` | Test only: all five motions side by side (`MotionTest` composition) |
 | `src/overlays/` | `Headline` (swipe + caps), `Label`, `Arrow` (looping doodle; zone or exact `to=x,y`), `Bubble` (squircle + 3 dots) |
 | `src/motion.tsx` | Boil filter (seed changes every 2 frames), pop-in, draw-on |
 | `src/theme.ts` | Palette, fonts, off-register offset, 3x3 overlay zones, 24 fps |

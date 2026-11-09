@@ -1,14 +1,7 @@
 import React from "react";
-import {
-  AbsoluteFill,
-  Img,
-  interpolate,
-  staticFile,
-  useCurrentFrame,
-  useVideoConfig,
-} from "remotion";
+import { AbsoluteFill, useVideoConfig } from "remotion";
 import { findCueMs } from "./cues";
-import { boil } from "./motion";
+import { ClipStill, MotionStill } from "./motions";
 import { Arrow } from "./overlays/Arrow";
 import { Bubble } from "./overlays/Bubble";
 import { Headline } from "./overlays/Headline";
@@ -22,35 +15,6 @@ const DEFAULT_DELAY: Record<Overlay["type"], number> = {
   bubble: 8,
   arrow: 12,
   label: 14,
-};
-
-// Slow camera drift on the still: a gentle push-in plus a small pan, smooth
-// (not on twos) so only the lines boil.
-const Still: React.FC<{ src: string; index: number }> = ({ src, index }) => {
-  const frame = useCurrentFrame();
-  const { durationInFrames } = useVideoConfig();
-  const dirX = index % 2 === 0 ? -1 : 1;
-  const opts = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
-  return (
-    <AbsoluteFill style={{ backgroundColor: palette.cream, overflow: "hidden" }}>
-      <Img
-        src={staticFile(src)}
-        style={{
-          width: "100%",
-          height: "100%",
-          objectFit: "cover",
-          scale: interpolate(frame, [0, durationInFrames], [1.02, 1.07], opts),
-          translate: interpolate(
-            frame,
-            [0, durationInFrames],
-            ["0px 0px", `${dirX * 18}px -6px`],
-            opts,
-          ),
-          ...boil("soft"),
-        }}
-      />
-    </AbsoluteFill>
-  );
 };
 
 // Stand-in until the scene's image exists: shows the scene id and its line,
@@ -90,10 +54,28 @@ export const SceneView: React.FC<{
     }
     return DEFAULT_DELAY[o.type];
   };
+  // Frame of the shake motion's hit: its cue phrase, else a quarter in.
+  const motion = scene.motion;
+  let hitFrame = Math.round((scene.endSec - scene.startSec) * fps * 0.25);
+  if (motion?.type === "shake" && motion.cue) {
+    const ms = findCueMs(words, motion.cue, startMs, scene.endSec * 1000);
+    if (ms !== undefined) hitFrame = Math.round(((ms - startMs) / 1000) * fps);
+  }
   return (
     <AbsoluteFill>
-      {scene.image ? (
-        <Still src={scene.image} index={index} />
+      {scene.clip && scene.clipSec ? (
+        <ClipStill
+          src={scene.clip}
+          clipSec={scene.clipSec}
+          audio={scene.clipAudio}
+        />
+      ) : scene.image ? (
+        <MotionStill
+          src={scene.image}
+          index={index}
+          motion={motion}
+          hitFrame={hitFrame}
+        />
       ) : (
         <Placeholder scene={scene} />
       )}

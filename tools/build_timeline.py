@@ -10,6 +10,8 @@ Reads from the video folder:
   image_prompts.txt  Stage 3 prompts (optional; OVERLAY lines under a prompt still work
                      if overlays.txt is absent)
   images/sNNN.*      one image per scene, numbered from s001 (optional)
+  clips/sNNN.mp4     an image-to-video clip for a scene (optional; prepare with
+                     tools/prep_clip.sh). It replaces the still for that scene.
 
 Writes timeline.json. Scenes without an image render as a placeholder, so this
 can run before any image exists. Safe to re-run after adding images or prompts.
@@ -25,6 +27,16 @@ OVERLAY cue grammar (one line under each prompt, cues separated by " | "):
                               len= is the tail distance in px (default 400)
   bubble at=<zone> content="?"
   cut                         no colour wipe into this scene (it continues the last one)
+Motion cues (at most one per scene; none = slow drift). Points are percent of the frame:
+  push at=75,70 zoom=1.5      eased zoom in toward a point (default zoom 1.5)
+  pullback at=50,24 zoom=1.9  starts tight on a point and widens to the whole scene
+  shake at=75,70 cue="..."    camera punch + shake when the phrase is spoken, plus a slow wobble
+  puppet head=L,T,R,B@PX,PY hand=L,T,R,B@PX,PY [paper=#fbf0d4]
+                              moves a head (sway) and/or a reaching hand (dip) cut out of the
+                              still: box = left,top,right,bottom, then @ the joint it turns
+                              around. Leave the box on plain background plus the part; the
+                              paper colour is patched behind it. Optional amp=1.5 per part:
+                              head=...@...:1.5
 Any cue may add cue="a phrase from the line" to pop in when that phrase is spoken.
 """
 
@@ -72,11 +84,55 @@ def parse_spot(value: str, where: str):
     return {"x": x, "y": y}
 
 
-def parse_overlay(line: str, where: str) -> tuple[list[dict], str]:
+def parse_point(value: str, where: str) -> dict:
+    spot = parse_spot(value, where)
+    if not isinstance(spot, dict):
+        fail(f"{where}: motion needs an exact point like 75,70, got {value!r}")
+    return spot
+
+
+def parse_part(kind: str, value: str, where: str) -> dict:
+    """'38.5,7.5,58.5,48@47.6,46.9' or '...@47.6,46.9:1.5' -> a puppet part."""
+    m = re.fullmatch(r"([\d.]+),([\d.]+),([\d.]+),([\d.]+)@([\d.]+,[\d.]+)(?::([\d.]+))?", value)
+    if not m:
+        fail(f"{where}: {kind}= must look like L,T,R,B@PX,PY (percent), got {value!r}")
+    box = [float(m.group(i)) for i in range(1, 5)]
+    if not (0 <= box[0] < box[2] <= 100 and 0 <= box[1] < box[3] <= 100):
+        fail(f"{where}: {kind} box must be left<right and top<bottom, percent 0-100")
+    part = {"kind": kind, "box": box, "pivot": parse_point(m.group(5), where)}
+    if m.group(6):
+        part["amp"] = float(m.group(6))
+    return part
+
+
+def parse_motion(kind: str, attrs: dict, where: str) -> dict:
+    if kind in ("push", "pullback"):
+        m = {"type": kind, "at": parse_point(attrs.get("at", "50,50"), where)}
+        if "zoom" in attrs:
+            m["zoom"] = float(attrs["zoom"])
+        return m
+    if kind == "shake":
+        m = {"type": kind, "at": parse_point(attrs.get("at", "50,50"), where)}
+        if "cue" in attrs:
+            m["cue"] = attrs["cue"]
+        return m
+    parts = [parse_part(k, attrs[k], where) for k in ("head", "hand") if k in attrs]
+    if not parts:
+        fail(f"{where}: puppet needs head=... and/or hand=...")
+    m = {"type": "puppet", "parts": parts}
+    if "paper" in attrs:
+        m["paper"] = attrs["paper"]
+    return m
+
+
+MOTIONS = {"push", "pullback", "shake", "puppet"}
+
+
+def parse_overlay(line: str, where: str) -> tuple[list[dict], str, dict | None]:
     body = line.split(":", 1)[1].strip()
     if body.lower() in ("", "none"):
-        return [], "wipe"
-    overlays, enter = [], "wipe"
+        return [], "wipe", None
+    overlays, enter, motion = [], "wipe", None
     for cue in body.split(" | "):
         parts = shlex.split(cue.strip())
         if not parts:
@@ -87,6 +143,11 @@ def parse_overlay(line: str, where: str) -> tuple[list[dict], str]:
             continue
         text = rest[0] if rest and "=" not in rest[0] else None
         attrs = dict(p.split("=", 1) for p in rest if "=" in p)
+        if kind in MOTIONS:
+            if motion is not None:
+                fail(f"{where}: only one motion cue per scene")
+            motion = parse_motion(kind, attrs, where)
+            continue
         o: dict = {"type": kind}
         if kind == "headline":
             o.update(text=text or "", swipe=attrs.get("swipe", "mustard"))
@@ -114,10 +175,10 @@ def parse_overlay(line: str, where: str) -> tuple[list[dict], str]:
         if "cue" in attrs:
             o["cue"] = attrs["cue"]
         overlays.append(o)
-    return overlays, enter
+    return overlays, enter, motion
 
 
-def read_overlays_file(video: Path) -> list[tuple[str, list[dict], str]] | None:
+def read_overlays_file(video: Path) -> list[tuple[str, list[dict], str, dict | None]] | None:
     path = video / "overlays.txt"
     if not path.exists():
         return None
@@ -129,12 +190,12 @@ def read_overlays_file(video: Path) -> list[tuple[str, list[dict], str]] | None:
         m = re.match(r"\[(\d\d:\d\d)\]\s*(OVERLAY:.*)$", line)
         if not m:
             fail(f"overlays.txt line {n} must look like '[MM:SS] OVERLAY: ...': {line[:60]}")
-        overlays, enter = parse_overlay(m.group(2), f"overlays [{m.group(1)}]")
-        entries.append((m.group(1), overlays, enter))
+        overlays, enter, motion = parse_overlay(m.group(2), f"overlays [{m.group(1)}]")
+        entries.append((m.group(1), overlays, enter, motion))
     return entries
 
 
-def read_prompts(video: Path) -> list[tuple[str, list[dict], str]]:
+def read_prompts(video: Path) -> list[tuple[str, list[dict], str, dict | None]]:
     from_overlays = read_overlays_file(video)
     if from_overlays is not None:
         return from_overlays
@@ -148,8 +209,8 @@ def read_prompts(video: Path) -> list[tuple[str, list[dict], str]]:
         if not stamp:
             fail(f"image_prompts.txt: entry does not start with [MM:SS]: {lines[0][:60]}")
         overlay_line = next((ln for ln in lines[1:] if ln.startswith("OVERLAY:")), "OVERLAY: none")
-        overlays, enter = parse_overlay(overlay_line, f"prompt [{stamp.group(1)}]")
-        entries.append((stamp.group(1), overlays, enter))
+        overlays, enter, motion = parse_overlay(overlay_line, f"prompt [{stamp.group(1)}]")
+        entries.append((stamp.group(1), overlays, enter, motion))
     return entries
 
 
@@ -191,15 +252,31 @@ def main() -> None:
             None,
         )
         missing += image is None
-        overlays, enter = [], "wipe"
+        clip = f"clips/{s['id']}.mp4" if (video / "clips" / f"{s['id']}.mp4").exists() else None
+        overlays, enter, motion = [], "wipe", None
         if i < len(prompts):
-            stamp, overlays, enter = prompts[i]
+            stamp, overlays, enter, motion = prompts[i]
             if stamp != s["stamp"]:
                 print(f"warning: {s['id']} transcript [{s['stamp']}] but prompt [{stamp}]")
-        out_scenes.append({
+        scene = {
             "id": s["id"], "startSec": round(start, 3), "endSec": round(end, 3), "text": s["text"],
             "image": image, "overlays": overlays, "enter": enter,
-        })
+        }
+        if motion:
+            scene["motion"] = motion
+        if clip:
+            probe = subprocess.run(
+                ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(video / clip)],
+                capture_output=True, text=True, check=True,
+            )
+            scene["clip"], scene["clipSec"] = clip, round(float(probe.stdout.strip()), 3)
+            audio_probe = subprocess.run(
+                ["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=codec_type", "-of", "csv=p=0", str(video / clip)],
+                capture_output=True, text=True, check=True,
+            )
+            if audio_probe.stdout.strip():
+                scene["clipAudio"] = True
+        out_scenes.append(scene)
 
     title = video.name.split("-", 1)[1].replace("-", " ").capitalize()
     timeline = {
@@ -213,7 +290,8 @@ def main() -> None:
     (video / "timeline.json").write_text(json.dumps(timeline, indent=1))
     print(
         f"timeline.json: {len(out_scenes)} scenes, {end_sec:.1f}s, "
-        f"{len(out_scenes) - missing} images, {sum(len(s['overlays']) for s in out_scenes)} overlays"
+        f"{len(out_scenes) - missing} images, {sum('clip' in s for s in out_scenes)} clips, "
+        f"{sum(len(s['overlays']) for s in out_scenes)} overlays"
     )
 
 

@@ -4,7 +4,9 @@ import { demoTimeline } from "./demo";
 import { FPS, HEIGHT, WIDTH } from "./theme";
 import type { Timeline } from "./types";
 import { Thumbnail } from "./Thumbnail";
+import { Cover } from "./Cover";
 import { Video } from "./Video";
+import { MotionTest, MOTION_TEST_FRAMES } from "./MotionTest";
 
 const fromTimeline: CalculateMetadataFunction<Timeline> = ({ props }) => ({
   durationInFrames: Math.max(1, Math.ceil(props.durationSec * FPS)),
@@ -36,6 +38,34 @@ export const RemotionRoot: React.FC = () => (
         image: "thumbnail/thumbnail-bg.jpg",
         lines: [{ text: "Headline", swipe: "mustard" as const }],
       }}
+    />
+    {/* Facebook cover still (2460x936), see Cover.tsx. */}
+    <Composition
+      id="Cover"
+      component={Cover}
+      width={2460}
+      height={1386}
+      fps={FPS}
+      durationInFrames={1}
+      defaultProps={{
+        image: "cover-bg.jpg",
+        bg: "#7352EB",
+        imageLeft: 596,
+        textLeft: 330,
+        textTop: 260,
+        imageScale: 0.62,
+        imageTop: 260,
+        lines: [{ text: "Page name", swipe: "mustard" as const, fontSize: 170 }],
+      }}
+    />
+    {/* Test-only: five still-image motion techniques (see MotionTest.tsx). */}
+    <Composition
+      id="MotionTest"
+      component={MotionTest}
+      width={WIDTH}
+      height={HEIGHT}
+      fps={FPS}
+      durationInFrames={MOTION_TEST_FRAMES}
     />
     {/* Test-only: every overlay type on placeholders. */}
     <Composition

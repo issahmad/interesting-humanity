@@ -12,7 +12,7 @@ export type ThumbnailProps = {
   image: string; // path under the video folder
   lines: { text: string; swipe: Swipe }[];
   // "left" stacks big lines top-left; "top" centres them across the top strip.
-  layout?: "left" | "top";
+  layout?: "left" | "top" | "right";
   fontSize?: number;
 };
 
@@ -30,7 +30,9 @@ export const Thumbnail: React.FC<ThumbnailProps> = ({
     <div
       style={{
         position: "absolute",
-        ...(layout === "top"
+        ...(layout === "right"
+          ? { right: 50, top: 40, alignItems: "flex-end", gap: 22, rotate: "-2deg", transformOrigin: "right center" }
+          : layout === "top"
           ? { left: 0, right: 0, top: 22, alignItems: "center", gap: 18, rotate: "-1.5deg" }
           : { left: 60, top: 150, alignItems: "flex-start", gap: 34, rotate: "-3deg", transformOrigin: "left center" }),
         display: "flex",
