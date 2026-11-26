@@ -9,6 +9,7 @@ import { Video } from "./Video";
 import { Outro } from "./Outro";
 import { OUTRO_FRAMES } from "./outroConfig";
 import { MotionTest, MOTION_TEST_FRAMES } from "./MotionTest";
+import { CharacterTest, CHARACTER_TEST_FRAMES } from "./CharacterTest";
 
 const fromTimeline: CalculateMetadataFunction<Timeline> = ({ props }) => ({
   durationInFrames: Math.max(1, Math.ceil(props.durationSec * FPS)),
@@ -79,6 +80,15 @@ export const RemotionRoot: React.FC = () => (
       height={HEIGHT}
       fps={FPS}
       durationInFrames={MOTION_TEST_FRAMES}
+    />
+    {/* Test-only: new hoodie character, lip-sync + poses (see CharacterTest.tsx). */}
+    <Composition
+      id="CharacterTest"
+      component={CharacterTest}
+      width={WIDTH}
+      height={HEIGHT}
+      fps={FPS}
+      durationInFrames={CHARACTER_TEST_FRAMES}
     />
     {/* Test-only: every overlay type on placeholders. */}
     <Composition
