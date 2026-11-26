@@ -1,0 +1,71 @@
+# Remotion overlay cues for video 003: one line per scene, in order.
+# Arrow `to=` and label `at=` zones are first guesses; after the images exist, aim exact points (to=x,y at=x,y) by looking at them.
+# Clip scenes ignore motion cues; still scenes carry one.
+[00:00] OVERLAY: headline "COMPLETELY FULL" swipe=tomato cue="eat another bite"
+[00:06] OVERLAY: label "tight belt" at=60,62 cue="belt is negotiating"
+[00:13] OVERLAY: push at=78,48 zoom=1.35
+[00:16] OVERLAY: headline "THE CHOCOLATE CAKE" swipe=mustard cue="ordering the chocolate cake"
+[00:23] OVERLAY: bubble at=top-right content="?" cue="extra room come from"
+[00:29] OVERLAY: headline "THE BUFFET VS YOUR BRAIN" swipe=tomato cue="beat your brain" | pullback at=68,45 zoom=1.6
+[00:41] OVERLAY: headline "NOT ONE SWITCH" swipe=tomato cue="not one switch"
+[00:47] OVERLAY: headline "A SWITCH FOR EVERY TASTE" swipe=mustard cue="switch for every single taste"
+[00:57] OVERLAY: headline "MICHEL CABANAC, 1971" swipe=mustard cue="In 1971"
+[01:06] OVERLAY: label "after the glucose drink" at=80,36 cue="glucose drink"
+[01:13] OVERLAY: headline "ALLIESTHESIA" swipe=mustard cue="alliesthesia" | push at=50,62 zoom=1.45
+[01:20] OVERLAY: pullback at=50,52 zoom=1.5
+[01:26] OVERLAY: bubble at=top-right content="?" cue="cake should fade too"
+[01:32] OVERLAY: headline "OXFORD" swipe=tomato cue="Oxford" | push at=70,50 zoom=1.35
+[01:38] OVERLAY: headline "EIGHT FOODS" swipe=mustard cue="eight different foods" | push at=50,60 zoom=1.5
+[01:47] OVERLAY: pullback at=55,50 zoom=1.5
+[01:53] OVERLAY: label "just eaten" at=14,62 cue="had just eaten" | label "the other seven" at=60,22 cue="other seven" | pullback at=14,78 zoom=1.9
+[02:04] OVERLAY: none
+[02:10] OVERLAY: label "same food" at=33,40 cue="same food again"
+[02:15] OVERLAY: headline "NOBODY WAS GREEDY" swipe=teal cue="Nobody was greedy" | push at=60,60 zoom=1.4
+[02:24] OVERLAY: headline "SENSORY-SPECIFIC SATIETY" swipe=mustard cue="sensory-specific satiety"
+[02:31] OVERLAY: label "same pasta" at=36,50 cue="same pasta" | label "tiramisu" at=83,58 cue="tiramisu"
+[02:37] OVERLAY: label "stuffing" at=70,42 cue="the stuffing" | push at=70,52 zoom=1.4
+[02:43] OVERLAY: headline "JUST DONE WITH THAT TASTE" swipe=tomato cue="done with that taste" | push at=50,52 zoom=1.4
+[02:46] OVERLAY: label "savory" at=16,30 cue="savory" | label "salty" at=39,30 cue="salty" | label "starchy" at=61,30 cue="starchy" | pullback at=82,60 zoom=1.7
+[02:53] OVERLAY: none
+[03:00] OVERLAY: headline "MORE VARIETY, MORE EATING" swipe=tomato cue="variety should make people eat more" | push at=55,62 zoom=1.35
+[03:08] OVERLAY: push at=50,35 zoom=1.45
+[03:11] OVERLAY: headline "SAME FILLING" swipe=mustard cue="the same filling" | pullback at=50,60 zoom=1.5
+[03:19] OVERLAY: headline "FOUR FILLINGS" swipe=mustard cue="four different fillings"
+[03:24] OVERLAY: headline "ABOUT A THIRD MORE" swipe=mustard cue="about a third more" | pullback at=70,45 zoom=1.7
+[03:27] OVERLAY: headline "THREE PASTA SHAPES" swipe=tomato cue="three different shapes" | push at=50,55 zoom=1.5
+[03:33] OVERLAY: headline "+14%" swipe=teal cue="fourteen percent more" | pullback at=50,58 zoom=1.6
+[03:39] OVERLAY: headline "+15%" swipe=mustard cue="fifteen percent more" | push at=40,55 zoom=1.35
+[03:45] OVERLAY: headline "AND THE APPETITE CAME BACK" swipe=tomato cue="the appetite came back anyway"
+[03:52] OVERLAY: headline "LOOKS DIFFERENT, TASTES THE SAME" swipe=teal cue="looked different but tasted the same" | push at=45,58 zoom=1.4
+[04:02] OVERLAY: headline "IT'S COUNTING FLAVORS" swipe=tomato cue="counting flavors" | pullback at=50,45 zoom=1.6
+[04:09] OVERLAY: headline "IN YOUR HEAD" swipe=tomato cue="In your head"
+[04:13] OVERLAY: headline "ORBITOFRONTAL CORTEX" swipe=mustard cue="orbitofrontal cortex" | pullback at=50,25 zoom=1.9
+[04:24] OVERLAY: none
+[04:32] OVERLAY: label "the food it ate" at=14,38 cue="went quiet"
+[04:39] OVERLAY: headline "ELECTRICAL SPIKES" swipe=mustard cue="electrical spikes" | push at=70,38 zoom=1.5
+[04:44] OVERLAY: headline "BRAIN SCANS" swipe=mustard cue="brain scans"
+[04:52] OVERLAY: label "fading" at=24,45 cue="dropped" | label "still strong" at=78,36 cue="stayed strong" | pullback at=50,45 zoom=1.6
+[05:02] OVERLAY: headline "THE BRAIN GOES FIRST" swipe=tomato cue="in the brain before"
+[05:07] OVERLAY: headline "NOBODY HAD A BUFFET" swipe=mustard cue="nobody had a buffet" | push at=45,60 zoom=1.35
+[05:14] OVERLAY: headline "ONE FRUIT ALL DAY" swipe=mustard cue="one fruit all day"
+[05:22] OVERLAY: headline "HUNTING FOR ANOTHER TASTE" swipe=tomato cue="goes hunting for another"
+[05:27] OVERLAY: headline "BUILT-IN VARIETY ENGINE" swipe=teal cue="variety engine" | push at=50,35 zoom=1.45
+[05:33] OVERLAY: headline "THE OFF SWITCH" swipe=tomato cue="found the off switch"
+[05:36] OVERLAY: headline "CHIPS IN NINE FLAVORS" swipe=tomato cue="Chips in nine flavors" | pullback at=75,45 zoom=1.6
+[05:43] OVERLAY: headline "A KEY TO YOUR APPETITE" swipe=tomato cue="a small key" | push at=78,40 zoom=1.45
+[05:52] OVERLAY: headline "THE SUPERMARKET DIET" swipe=mustard cue="supermarket diet" | pullback at=55,60 zoom=1.7
+[06:03] OVERLAY: headline "FAR MORE WEIGHT" swipe=tomato cue="gained far more weight"
+[06:08] OVERLAY: headline "A BUFFET, WITH PLATES" swipe=tomato cue="with plates" | push at=50,62 zoom=1.35
+[06:12] OVERLAY: headline "THREE SMALL TRICKS" swipe=teal cue="Three small tricks" | push at=50,45 zoom=1.35
+[06:15] OVERLAY: headline "SERVE LESS VARIETY" swipe=mustard cue="serve less variety"
+[06:24] OVERLAY: bubble at=top-right content="done" cue="I'm done"
+[06:28] OVERLAY: headline "FLIP IT" swipe=teal cue="flip it"
+[06:36] OVERLAY: label "one big pile" at=30,40 cue="one big pile" | label "three kinds" at=70,52 cue="Three different vegetables" | pullback at=50,58 zoom=1.6
+[06:41] OVERLAY: headline "PAUSE FOR TEN SECONDS" swipe=tomato cue="ten seconds"
+[06:48] OVERLAY: bubble at=top-left content="?" cue="Am I hungry"
+[06:54] OVERLAY: headline "YOU CHOOSE IT" swipe=mustard cue="choosing it" | pullback at=75,55 zoom=1.5
+[07:00] OVERLAY: headline "A CROWD OF TINY APPETITES" swipe=tomato cue="a crowd of tiny appetites" | pullback at=50,60 zoom=1.8
+[07:12] OVERLAY: none
+[07:15] OVERLAY: push at=50,52 zoom=1.4
+[07:18] OVERLAY: none
+[07:25] OVERLAY: headline "JUST THIS ONE TASTE" swipe=tomato cue="this one taste" | pullback at=50,50 zoom=1.6

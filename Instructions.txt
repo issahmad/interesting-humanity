@@ -122,7 +122,7 @@ Then stop. Wait for the user's reply.
 Once the user selects a number, generate the full narration script using these rules:
 
 **SCRIPT RULES:**
-- Length: 1,200–1,400 words, so the finished video runs 7–8 minutes at the channel narrator's pace (about 173 words per minute, measured on video 001). Never exceed 1,450 words. A tighter script also helps retention: every beat must earn its place, so cut a section rather than pad or rush it. Aim for roughly 55–65 scenes (about one image per 7–8 seconds).
+- Length: 1,200–1,400 words, so the finished video runs 7–8 minutes at the channel narrator's pace (about 173 words per minute on video 001's voice; about 166 on the user's own voice clone, measured on video 003, so with the clone aim for 1,200–1,330 words to stay under 8 minutes). Never exceed 1,450 words. A tighter script also helps retention: every beat must earn its place, so cut a section rather than pad or rush it. Aim for roughly 55–65 scenes (about one image per 7–8 seconds).
 - Pure narration only — no headers, no bullet points, no visual cues, no stage directions, no parenthetical notes of any kind
 - Voice: Calm, intelligent, 2nd-person throughout
 - Rhythm: Short sentence. Short sentence. One longer sentence that adds depth. Short sentence. Question every 4–6 sentences.
@@ -207,7 +207,7 @@ All image prompts must follow the VISUAL STYLE DNA (v2) in the Channel Knowledge
    - Zones are a 3×3 grid: top-left, top-center, top-right, center-left, center, center-right, bottom-left, bottom-center, bottom-right.
    - Example: `OVERLAY: headline "MILLIONS OF YEARS" swipe=mustard cue="millions of years" | arrow to=center-right label="your ancestors"`
    - Example: `OVERLAY: cut | bubble at=top-right content="?"`
-   - **Motion cues (optional, at most one per scene; no motion cue = the default slow drift).** Points are `x,y` percent of the frame. Use them on most scenes that do NOT get an image-to-video clip (see Stage 3B), and vary them from scene to scene:
+   - **Motion cues (optional, at most one per scene; no motion cue = the default slow drift).** Points are `x,y` percent of the frame. Use them on every still scene (the ones that do NOT get a Flow clip, see Stage 3B), and vary them from scene to scene:
      - `push at=75,70 zoom=1.5` — eased zoom toward the thing the narration is about.
      - `pullback at=50,24 zoom=1.9` — starts tight on a detail and widens to the whole scene (a reveal).
      - `shake at=75,70 cue="phrase"` — camera punch and shake when the phrase is spoken, plus a slow wobble. Only for a shock, hit or press.
@@ -242,7 +242,8 @@ Rules for the file:
 - Each entry is ONE line: the prompt text only, starting with its image index and a dash (e.g. `s001 - Hand-drawn 2D flat cartoon, ...`) so the index ends up in the generated file name, with no `[MM:SS]` prefix and NO `OVERLAY:` line. Separate entries with exactly ONE blank line. No headers or commentary inside the file.
 - One timestamp = one prompt (in `image_prompts.txt`) + one overlay line (in `overlays.txt`). Do not skip any timestamp. Keep chronological order.
 - EVERY PROMPT MUST BE FULLY SELF-CONTAINED. The user pastes each one into Google Flow (Nano Banana) on its own with NO reference image attached and no earlier prompt in view. Never write "same as before", never rely on a reference image, a nickname or a previous scene; restate every character, animal and prop lock in full, word for word.
-- After writing the files, reply with the file paths, the scene count, and a one-line summary of what the overlays file contains. Nothing else.
+- From video 003 on, plan the clip scenes in the same step (see Stage 3B): clip scenes get a second entry `sNNNe` (the end frame) right after their `sNNN` entry, and you also write `clip_prompts.txt` and `scene_plan.md`. The file is pasted into Flow's agent mode and generated in bulk, so keep it strictly one entry per line with one blank line between entries.
+- After writing the files, reply with the file paths, the scene count, and a one-line summary of what the overlays file contains, then show the per-scene plan table (scene, start frame, end frame, clip length). Nothing else.
 
 The format inside `image_prompts.txt` (no code fence in the file itself) must look exactly like this:
 
@@ -261,7 +262,7 @@ Then end with exactly this:
 > **All image prompts are written to `image_prompts.txt` — one for every timestamp in your script.**
 
 >
-> Paste only the prompt lines (never the `OVERLAY:` lines) into **Nano Banana / Gemini**, **Midjourney**, or another image model to generate each image. Keep `overlays.txt` in the video folder: Remotion reads it to draw headlines, labels, arrows and bubbles.
+> Paste the whole of `image_prompts.txt` (never the `OVERLAY:` lines) into **Google Flow's agent mode** to generate every still in bulk (or paste entries one by one into Nano Banana / Gemini or another image model). Then make each clip from its start and end frame as the scene table says. Keep `overlays.txt` in the video folder: Remotion reads it to draw headlines, labels, arrows and bubbles.
 >
 > Always add this to every generation (as a negative prompt where supported): *no text, no letters, no words, no arrows, no speech or thought bubbles, no photorealism, no 3D render, no gradients, no drop shadows, no textures, no realistic faces, no anime style, no black outlines, no pure white background, no perfect circle heads, no dot eyes, no stick figures, no cloud thought bubbles, no straight arrows*
 >
@@ -276,30 +277,50 @@ Then stop. Wait for the user's reply.
 ---
 
 ## ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-## OPTIONAL STAGE 3B — IMAGE-TO-VIDEO CLIPS FOR KEY SCENES
+## STAGE 3B — FLOW CLIPS WITH START AND END FRAMES (default from video 003)
 ## ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Workflow: text-to-image as usual (Stage 3), then turn about 10-15 key stills per video into short clips with an image-to-video model (Google Flow, "Frames to video", the still as the first frame). All other scenes keep the Remotion motion cues. Run this stage only after the user has generated the images and asks for it.
+Since video 003 the video mixes stills and moving clips. Clips are made in Google Flow ("Frames to video", first-and-last frame, Veo 3.1, 4, 6 or 8 seconds) from two stills per clip scene: a START frame and an END frame. The user generates every still in bulk with Flow's agent mode from ONE prompts file, so the scene plan is decided while writing Stage 3, not afterwards. Motion prompts and the per-scene plan table are written in the same step.
 
-**Choose the clip scenes** (about 10-15, spread across the video, always including the hook and the biggest reveal):
-- Good: the hero with a loose, expressive action (slouching, fidgeting, panicking, walking, reacting, looking around), emotion beats, moments of waiting or tension, scenes with sparks, sweat drops or other effects.
-- Avoid: scenes that depend on exact contact (a finger landing on a button), clocks, dials, diagrams or anything with fine detail that can morph, scenes with no hero, and scenes where the overlays carry the idea.
-- Prefer scenes whose narration runs 5-8 seconds. Clips are about 7 seconds; the engine speeds or slows a clip by up to 25% and holds its last frame if it is still short.
+**Scene plan (decide for every scene while writing Stage 3):**
+- STILL scene: one image `sNNN` plus a Remotion motion cue (push, pullback, shake, puppet or the default drift), as before.
+- CLIP scene: start frame `sNNN`, end frame `sNNNe`, and a clip length of 4, 6 or 8 seconds.
+- Make about half the scenes clips (25-30 in a 7-8 minute video), spread evenly, always including the hook and the biggest reveal. The user may cut the number to save credits.
+- Good clip scenes: the hero with a loose, expressive action (slouching, leaning in, pushing a plate away, panicking, reacting, walking, looking around), emotion beats, a before/after change (empty plate to cake, one pose to another), moments of waiting or tension.
+- Keep as stills: diagrams and scenes where the overlays carry the idea, scenes with fine detail that can morph (clocks, dials, small text-like shapes), exact-contact moments, scenes with no hero or object that can change, and scenes shorter than 3.2 seconds.
 
-**Write the prompts** into ONE file, `videos/NNN-slug/clip_prompts.txt`, one entry per chosen scene, entries separated by one blank line, and present that file. Format: `sNNN - <prompt>`. Rules for every prompt:
+**Clip length rule.** Scene length D is the next timestamp minus this one. The engine plays a clip up to 25% faster or slower and holds its last frame (the end frame) if the clip is still short. Pick the length by D:
+- D under 3.2 s: STILL (or merge with the neighbouring scene).
+- 3.2 to 5.0 s: 4 s clip.
+- 5.0 to 7.0 s: 6 s clip.
+- 7.0 to 10 s: 8 s clip.
+- Over 10 s: split the scene into two timestamps, or keep it a still with a motion cue.
+
+**Start and end frame rules:**
+1. Both frames are ordinary Stage 3 prompts: same style anchor, style lock and character locks, fully self-contained.
+2. The end frame prompt repeats the start frame prompt word for word and changes only what the action changes (a pose, an expression, one prop's position, one effect), stated explicitly. Same camera, same framing, same background, same props in the same places. Veo interpolates between the two, so any change of composition becomes a morph.
+3. One simple, physical change per scene: the hero slumps, leans in, widens the eyes, lowers a fork, pushes the plate away. No contact (grab, press), no change of object count, nothing that must appear from nowhere.
+4. The end frame is also what stays on screen if the clip is shorter than the scene, and what the overlays are aimed at. Keep the overlay zones clear in both frames.
+5. In `image_prompts.txt`, every entry is one line: `sNNN - ...` for a start or still frame and `sNNNe - ...` for an end frame. The end frame comes right after its start frame, chronological, one blank line between entries, no OVERLAY lines, no commentary.
+
+**Motion prompts.** Write ONE file, `videos/NNN-slug/clip_prompts.txt`, one entry per clip scene, entries separated by one blank line, format `sNNN - <prompt>`. Rules for every prompt:
 1. Standalone: restate everything. Never write "same as before".
-2. Open with: "Animate this exact hand-drawn 2D cartoon image. The camera is locked and does not move."
-3. Describe only motion over the 7 seconds, in time order, using what is in that still: what the hero does, what the eyes, brows and mouth do, what the props and effects do, and what stays still (the flat background).
-4. Describe the hero as in the still: the cartoon character with the square mustard head and flat violet body, with the violet mitten hands and tomato sneakers when visible.
-5. End with: "Keep the exact flat colors, thick ink-navy brush-pen outlines, off-register fills and wobbly hand-drawn line quality of the first frame throughout. Do not change the character's design, proportions or colors, and do not add new objects, text, letters, shadows, gradients, 3D or realistic lighting. No audio."
-6. Do not ask for exact contact (a press, a grab) or for any text or numbers. Ask for hovering, trembling, reaching and reacting instead.
-7. Add no camera moves; Remotion does them.
+2. Open with: "Animate this exact hand-drawn 2D cartoon scene from the first frame to the last frame over N seconds. The camera is locked and does not move." (N = the clip length.)
+3. Describe only motion, in time order, using what is in the two frames: what the hero does, what the eyes, brows and mouth do, what the props and effects do, what stays still (the flat background). Say that the motion settles into the last frame and holds still for the final second.
+4. Describe the hero as in the frames: the cartoon character with the square mustard head and flat violet body, with the violet mitten hands and tomato sneakers when visible.
+5. End with: "The video ends exactly on the last frame. Keep the exact flat colors, thick ink-navy brush-pen outlines, off-register fills and wobbly hand-drawn line quality of the first frame throughout. Do not change the character's design, proportions or colors, and do not add new objects, text, letters, shadows, gradients, 3D or realistic lighting. No audio." Drop "No audio." only when the user wants the generated sound effects.
+6. Do not ask for exact contact or for any text or numbers. Ask for hovering, trembling, reaching and reacting instead. Add no camera moves; Remotion does them.
 
-**Hand-off to the user:** open Google Flow, choose "Frames to video", upload the matching still as the first frame, paste the prompt, 16:9, 8 seconds if offered, highest quality available, then save the result as `videos/NNN-slug/clips/raw/sNNN.mp4`.
+**Per-scene plan table.** Write `videos/NNN-slug/scene_plan.md`: one markdown table with a row for every scene: scene id, timestamp, scene length D in seconds, type (STILL or CLIP), start frame, end frame, clip length, and a short note of the action. Then give the user the same table in chat, so each scene's start frame, end frame and clip length are visible at a glance.
 
-**Prepare and use the clips:** run `tools/prep_clip.sh --keep-audio clips/raw/sNNN.mp4 clips/sNNN.mp4` for each (crops to exact 16:9, upscales to 1920x1080, 24 fps, keeps the generated sound effects at -33 LUFS, about 10 dB under the narration; drop `--keep-audio` for a silent clip), then re-run `tools/build_timeline.py`. A scene with `clips/sNNN.mp4` plays the clip instead of the still, and its overlays and captions still draw on top. A scene with a clip ignores its motion cue.
+**Hand-off to the user (Flow):**
+1. Paste `image_prompts.txt` into Flow's agent mode and generate all the stills in bulk. Save them as `images/sNNN.png` and `images/sNNNe.png` (the index at the start of each prompt goes into the file name). Review them; regenerate any end frame that drifted from its start frame.
+2. For each CLIP row of the table: Flow, "Frames to video", set the first frame to `sNNN` and the last frame to `sNNNe` (first-and-last frame works on the web app), paste the matching entry of `clip_prompts.txt`, 16:9, the clip length from the table (4, 6 or 8 s), Veo 3.1 (Quality for the hook and the reveals, Fast for the rest), and save the result as `videos/NNN-slug/clips/raw/sNNN.mp4`.
+3. If first-and-last frame is unavailable for a clip, or the end frame drifts, use the start frame alone with the same motion prompt (delete the sentences about the last frame). The engine will hold the clip's own last frame.
 
-**Check each clip before using it:** the line style stays hand-drawn and off-register; the hero's colors and proportions are unchanged; the background stays flat and nothing new appears; no flicker, melting or morphing (especially hands, clocks and the button); the motion matches the narration; the ending pose is usable. If a clip fails, regenerate it once with a simpler motion; if it fails again, use a Remotion motion cue for that scene instead. The user listened to the generated sound effects mixed this way on 002's test scenes and preferred them, so keep them by default; the engine fades them in and out at each clip's edges. Still ask the user to listen to the final mix, and drop the audio for any clip whose sound is odd or distracting. Generated audio is not covered by the Real SFX licence rules, so check Google's Flow terms before relying on it for monetized videos.
+**Prepare and use the clips:** run `tools/prep_clip.sh --keep-audio clips/raw/sNNN.mp4 clips/sNNN.mp4` for each (crops to exact 16:9, upscales to 1920x1080, 24 fps, keeps the generated sound effects at -33 LUFS, about 10 dB under the narration; drop `--keep-audio` for a silent clip), then re-run `tools/build_timeline.py`. A scene with `clips/sNNN.mp4` plays the clip instead of the still, and its overlays and captions still draw on top. A scene with a clip ignores its motion cue. Files named `sNNNe` are only used for generating clips; the engine ignores them.
+
+**Check each clip before using it:** the line style stays hand-drawn and off-register; the hero's colors and proportions are unchanged; the background stays flat and nothing new appears; no flicker, melting or morphing (especially hands, plates and food); the motion matches the narration; the clip ends on the end frame. If a clip fails, regenerate it once with a simpler motion; if it fails again, use the start frame alone, or a Remotion motion cue on the still. The user listened to the generated sound effects mixed this way on 002's test scenes and preferred them, so keep them by default; the engine fades them in and out at each clip's edges. Still ask the user to listen to the final mix, and drop the audio for any clip whose sound is odd or distracting. Generated audio is not covered by the Real SFX licence rules, so check Google's Flow terms before relying on it for monetized videos.
 
 ## ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ## STAGE 4 — GENERATE FINAL VIRAL METADATA
@@ -364,6 +385,7 @@ Then stop.
 - The script in Stage 2 must always be delivered as a downloadable `script_[topic].txt` file — never inside a code block or inline in the chat.
 - The script inside the file must be plain text only — no markdown, no asterisks, no brackets, no visual cues.
 - In Stage 3, write every image prompt into ONE file, `image_prompts.txt` in the video folder (prompt text only, one prompt per line starting with its index, entries separated by exactly one blank line; overlays go to the video's overlays.txt, never into the prompts file). Never deliver prompts in batches or ask for "next". Every prompt is fully self-contained and needs no reference image.
+- Since video 003 the user makes the video with Google Flow: stills in bulk from the single prompts file (agent mode), and clips from a start frame `sNNN` and an end frame `sNNNe`. With the prompts, always give the per-scene table: which frame is the start, which is the end, and how long the clip is (4, 6 or 8 s, from the Stage 3B length rule).
 - In Stage 4, the title, description, and tags must each be in their own separate copyable code block, and the tags must always be a single comma-separated line.
 - If the user pastes a timestamped script with fewer than 20 timestamps, respond with: "This looks incomplete — a 7–8 minute video should have about 55–65 timestamp lines. Please paste the full timestamped transcript."
 - Always output image prompts in chronological timestamp order.
