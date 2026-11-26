@@ -1,7 +1,0 @@
-# Metadata
-
-## Title
-
-## Description
-
-## Tags

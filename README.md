@@ -27,11 +27,13 @@ Hand-drawn doodle explainer videos about human history, evolution, anthropology 
 | `transcript.txt` | Timestamped transcript (`[00:00] line`) | yes |
 | `image_prompts.txt` | Stage 3 — one prompt per timestamp (prompt text only) | yes |
 | `overlays.txt` | Stage 3 — Remotion overlay cues, `[MM:SS] OVERLAY: ...` per scene | yes |
-| `metadata.md` | Stage 4 — title, description, tags | yes |
+| `publish.md` | Stage 4 — publish package: title options, YouTube copy (description, chapters, tags, hashtags, thumbnail, pinned comment, settings), Facebook copy (title, post text, hashtags, first comment) | yes |
 | `notes.md` | Decisions, rerolls, what worked | yes |
 | `thumbnail/` | Final thumbnail(s) | yes |
 | `images/` | Generated scene images | no (too large) |
 | `audio/` | Voiceover exports | no (too large) |
+
+Stage 4 writes `publish.md` (copy it from `videos/_template/`). Videos 001 and 002 also keep their older YouTube-only `metadata.md`; publish from `publish.md`.
 
 Final renders (`*.mp4`, `*.mov`) are never committed.
 
