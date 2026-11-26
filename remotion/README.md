@@ -32,6 +32,32 @@ Save each scene's image as `videos/NNN-slug/images/sNNN.png` (`.jpg`/`.webp` als
 
 - `Video`: the real video, driven by `--props`.
 - `OverlayDemo`: test only. Every overlay type on placeholders plus `public/test/still.png`.
+- `Outro`: the 12 s like / subscribe / follow outro (288 frames), driven by `--props` (`platform`: `youtube` or `facebook`).
+
+## Outro
+
+Render both versions (writes `brand/outro/outro-youtube.mp4` and `outro-facebook.mp4`, git-ignored):
+
+```bash
+tools/render_outro.sh
+```
+
+Join one onto a finished draft with a soft 8-frame crossfade (writes `final-<platform>.mp4` next to the draft, never overwrites):
+
+```bash
+tools/append_outro.sh videos/NNN-slug/out/draft.mp4 youtube
+tools/append_outro.sh videos/NNN-slug/out/draft.mp4 facebook
+```
+
+### Outro sound effects
+
+`brand/outro/outro-youtube.wav` and `outro-facebook.wav` (12 s, 48 kHz stereo, about -19 LUFS, peak -3.7 / -3.5 dBTP) hold the outro's sound effects. `append_outro.sh` lays the matching WAV over the outro, starting where the outro starts (draft length minus the 8-frame crossfade), on top of the draft's narration tail. The audio inside `outro-<platform>.mp4` is not used, so `render_outro.sh` re-renders never touch the sound. Without a WAV the script behaves as before.
+
+The sounds are interface cues from uisfx (CC0): a pop on the headline and one on each card (the Facebook banner and "Also on YouTube" line get quieter pops), a tick as each check is drawn at 2.08 s and 4.08 s, and a success chime at 6.08 s. The hero slide-up, the tagline and the hold after 6.08 s are silent on purpose (no real recording to use). They were built with the `real-sfx` skill (cue sheet, then `mix.py --target-lufs -19`). If the timings in `src/Outro.tsx` change, the cues must be re-timed and the WAVs rebuilt. Videos already joined need `final-<platform>.mp4` removed first, then `append_outro.sh` run again.
+
+Change the handle or page name without editing code: `YOUTUBE_HANDLE="@ItchyMindsShow" FACEBOOK_PAGE_NAME="Itchy Minds" tools/render_outro.sh`, or pass `youtubeHandle` / `facebookPageName` in `--props` when rendering `Outro` directly. Defaults live in `src/outroConfig.ts`.
+
+The YouTube version leaves the bottom band clear: add the end-screen elements (subscribe, next video) in YouTube Studio over it. Facebook has no end-screen elements, so its version carries the page name and "Also on YouTube" line itself and needs nothing added.
 
 ## Code map
 

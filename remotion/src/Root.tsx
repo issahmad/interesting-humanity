@@ -6,6 +6,8 @@ import type { Timeline } from "./types";
 import { Thumbnail } from "./Thumbnail";
 import { Cover } from "./Cover";
 import { Video } from "./Video";
+import { Outro } from "./Outro";
+import { OUTRO_FRAMES } from "./outroConfig";
 import { MotionTest, MOTION_TEST_FRAMES } from "./MotionTest";
 
 const fromTimeline: CalculateMetadataFunction<Timeline> = ({ props }) => ({
@@ -57,6 +59,17 @@ export const RemotionRoot: React.FC = () => (
         imageTop: 260,
         lines: [{ text: "Page name", swipe: "mustard" as const, fontSize: 170 }],
       }}
+    />
+    {/* End-of-video ask (like/subscribe/follow), one clip per platform:
+        pass { platform: "youtube" | "facebook" } with --props (see Outro.tsx). */}
+    <Composition
+      id="Outro"
+      component={Outro}
+      width={WIDTH}
+      height={HEIGHT}
+      fps={FPS}
+      durationInFrames={OUTRO_FRAMES}
+      defaultProps={{ platform: "youtube" as const }}
     />
     {/* Test-only: five still-image motion techniques (see MotionTest.tsx). */}
     <Composition
